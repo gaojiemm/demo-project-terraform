@@ -2,6 +2,36 @@
 
 この Terraform プロジェクトは、GKE クラスタの構築と Helm による Argo CD のインストールを行います。
 
+## デプロイフロー
+
+このプロジェクトでは、基盤、アプリケーション、GitOps マニフェストを次の 3 つのリポジトリで管理します。
+
+1. [`demo-project-terraform`](https://github.com/gaojiemm/demo-project-terraform)
+   - Terraform で GKE クラスタを作成
+   - Helm で Argo CD をインストール
+2. [`demo-app`](https://github.com/gaojiemm/demo-app)
+   - アプリケーションのコードを管理
+   - Docker イメージをビルドしてコンテナレジストリへ push
+3. [`gke-demo-manifests`](https://github.com/gaojiemm/gke-demo-manifests)
+   - Kubernetes マニフェストを管理
+   - 新しいコンテナイメージタグへ更新
+   - Argo CD による GKE への自動同期を実行
+
+```text
+demo-project-terraform
+    Terraform → GKE を作成 + Argo CD をインストール
+                              ↓
+demo-app
+    アプリケーションをビルド → Docker イメージを push
+                                      ↓
+gke-demo-manifests
+    イメージタグを更新 → Argo CD が自動同期
+                                      ↓
+                                     GKE
+```
+
+GitHub Actions のワークフローは各リポジトリに配置し、専用のパイプラインリポジトリは使用しません。
+
 ## 実装済みの内容
 
 - `main.tf` に **GKE クラスタ構成**
