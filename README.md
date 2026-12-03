@@ -32,16 +32,49 @@ gke-demo-manifests
 
 GitHub Actions のワークフローは各リポジトリに配置し、専用のパイプラインリポジトリは使用しません。
 
+### Pipeline 配置方針（最终）
+
+- Terraform workflow 放在 `demo-project-terraform`
+- App CI workflow 放在 `demo-app`
+- Argo CD 监控 `gke-demo-manifests`
+
+## Infrastructure CI/CD（Stage 3）
+
+このリポジトリには、Terraform 用の GitHub Actions を追加済みです。
+
+- 手動 Plan: [.github/workflows/terraform-plan.yml](./.github/workflows/terraform-plan.yml)
+- 手動 Apply: [.github/workflows/terraform-apply.yml](./.github/workflows/terraform-apply.yml)
+
+現在は 2 つとも `workflow_dispatch` のみで、GitHub UI から手動実行する構成です。
+
+### 必要な GitHub Secrets
+
+- `GCP_CREDENTIALS_JSON`
+  - GCP Service Account の JSON キー全文
+  - 最低限、Terraform が使う GKE / GCP API に対する権限が必要
+
+### 推奨設定
+
+- GitHub の `production` Environment に Required reviewers を設定
+  （`terraform-apply.yml` は `environment: production` で実行）
+
+### 注意（重要）
+
+現在の Terraform backend は `local` です。
+GitHub-hosted runner では各実行の state は別々です。手動 Plan / Apply はローカルの既存環境の state を参照しません。
+継続管理する環境で使う場合は、既存 state を GCS などの共有 backend に移行してください。
+
+アプリの一時環境は `demo-app` の **Demo App CI/CD** だけを手動実行します。詳細は [会話摘要](./chat-summary.md) を参照してください。
+
 ## 実装済みの内容
 
 - `main.tf` に **GKE クラスタ構成**
 - `main.tf` に **Argo CD の Helm リリース構成**
 - `outputs.tf` に **出力値定義**
 
-## デプロイ状況
+## 過去のローカルデプロイ記録
 
-最新の実行ログから、以下を確認済みです。
-
+以下はローカルで実行した当時の記録です。
 ### 既存の state 管理リソース
 
 - `data.google_client_config.default`
