@@ -7,6 +7,7 @@
 
 ## 当前流程
 
+- 应用只通过 GitOps 部署。发布入口是 `demo-app` 的 **Demo App CI/CD**，唯一的应用清单目录是 `gke-demo-manifests/apps/demo-app/`。点击 **Run workflow** 启动自动化，Argo CD 负责将 Git 中的清单同步到集群。
 - `demo-project-terraform` 提供 GKE Autopilot 和 Argo CD 的 Terraform 配置。单独的 Plan 与 Apply workflow 均为手动触发。
 - `demo-app` 的 **Demo App CI/CD** 是临时环境的单一入口。流程先测试、构建并推送唯一标签的镜像，再创建本次运行专用的 GKE 集群和 Argo CD，更新 Manifest 仓库的 `main`，创建仓库凭证与 Application，等待目标 Git revision 同步和新镜像 rollout，再销毁本次运行的基础设施。
 - `gke-demo-manifests` 的 `argocd/application.yaml` 指向本仓库的 `main`，同步 `apps/demo-app` 到 `production`。Flask 镜像以非 root 用户运行，通过清单中的 `PORT=8080` 对齐现有探针与 Service。公开 nginx 镜像仍可作为首次发布前的占位镜像。

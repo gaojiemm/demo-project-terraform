@@ -32,15 +32,15 @@ gke-demo-manifests
 
 GitHub Actions のワークフローは各リポジトリに配置し、専用のパイプラインリポジトリは使用しません。
 
-### Pipeline 配置方針（最终）
+### GitOps によるアプリケーションのデプロイ
 
-- Terraform workflow 放在 `demo-project-terraform`
-- App CI workflow 放在 `demo-app`
-- Argo CD 监控 `gke-demo-manifests`
+- アプリケーションのリリースは `demo-app` の **Demo App CI/CD** から開始します。
+- アプリケーションの Kubernetes マニフェストは `gke-demo-manifests/apps/demo-app/` で管理します。
+- GitHub Actions がイメージタグを更新し、Argo CD が Git の変更を GKE に同期します。
 
 ## Infrastructure CI/CD（Stage 3）
 
-このリポジトリには、Terraform 用の GitHub Actions を追加済みです。
+このリポジトリの GitHub Actions は、インフラ単体の検証・管理用です。アプリケーションのリリースに必要な Terraform 操作は `demo-app` のワークフローが実行します。
 
 - 手動 Plan: [.github/workflows/terraform-plan.yml](./.github/workflows/terraform-plan.yml)
 - 手動 Apply: [.github/workflows/terraform-apply.yml](./.github/workflows/terraform-apply.yml)
