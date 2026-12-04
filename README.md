@@ -38,33 +38,11 @@ GitHub Actions のワークフローは各リポジトリに配置し、専用�
 - アプリケーションの Kubernetes マニフェストは `gke-demo-manifests/apps/demo-app/` で管理します。
 - GitHub Actions がイメージタグを更新し、Argo CD が Git の変更を GKE に同期します。
 
-## Infrastructure CI/CD（Stage 3）
+## インフラの運用
 
-このリポジトリの GitHub Actions は、インフラ単体の検証・管理用です。アプリケーションのリリースに必要な Terraform 操作は `demo-app` のワークフローが実行します。
+Terraform の GitHub Actions は停止しています。Terraform 構成とローカル state は、既存の GKE と Argo CD を管理するために保持します。GitHub Actions による Argo CD のリポジトリ認証情報と Application の初期化も停止しています。
 
-- 手動 Plan: [.github/workflows/terraform-plan.yml](./.github/workflows/terraform-plan.yml)
-- 手動 Apply: [.github/workflows/terraform-apply.yml](./.github/workflows/terraform-apply.yml)
-
-現在は 2 つとも `workflow_dispatch` のみで、GitHub UI から手動実行する構成です。
-
-### 必要な GitHub Secrets
-
-- `GCP_CREDENTIALS_JSON`
-  - GCP Service Account の JSON キー全文
-  - 最低限、Terraform が使う GKE / GCP API に対する権限が必要
-
-### 推奨設定
-
-- GitHub の `production` Environment に Required reviewers を設定
-  （`terraform-apply.yml` は `environment: production` で実行）
-
-### 注意（重要）
-
-現在の Terraform backend は `local` です。
-GitHub-hosted runner では各実行の state は別々です。手動 Plan / Apply はローカルの既存環境の state を参照しません。
-継続管理する環境で使う場合は、既存 state を GCS などの共有 backend に移行してください。
-
-アプリの一時環境は `demo-app` の **Demo App CI/CD** だけを手動実行します。詳細は [会話摘要](./chat-summary.md) を参照してください。
+アプリケーションのリリースは `demo-app` の **Demo App CI/CD** から実行し、既存の Argo CD Application が Git の変更を同期します。詳細は [運用メモ](./chat-summary.md) を参照してください。
 
 ## 実装済みの内容
 
